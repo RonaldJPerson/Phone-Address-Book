@@ -65,7 +65,7 @@
             this.lblLName.Name = "lblLName";
             this.lblLName.Size = new System.Drawing.Size(91, 18);
             this.lblLName.TabIndex = 5;
-            this.lblLName.Text = "First Name";
+            this.lblLName.Text = "Search contacts";
             this.lblLName.Click += new System.EventHandler(this.lblLName_Click);
             // 
             // txtFname

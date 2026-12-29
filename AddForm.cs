@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Media;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -20,32 +19,58 @@ namespace Assignment_4._2
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            if (!Data.PhoneBook.ContainsKey(txtFName.Text))
+            string firstName = txtFName.Text.Trim();
+            string lastName = txtLName.Text.Trim();
+            string mobilePhone = txtMobilePhone.Text.Trim();
+            string workPhone = txtWorkPhone.Text.Trim();
+
+            if (firstName.Length == 0 || lastName.Length == 0)
             {
-                Person newperson = new Person();
-                newperson.Fname = txtFName.Text;
-                newperson.LName = txtLName.Text;
-                newperson.Address = txtAddress.Text;
-                newperson.MobilePhone = int.Parse(txtMobilePhone.Text);
-                newperson.WorkPhone = int.Parse(txtWorkPhone.Text);
-                Data.PhoneBook.Add(txtFName.Text, newperson);
-                Play();
-                MessageBox.Show("Contact Added");
-                PhoneBook phonebook = new PhoneBook();
-                phonebook.Show();
-                this.Hide();
+                MessageBox.Show("First name and last name are required.", "Invalid contact",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
+
+            if (!IsValidPhone(mobilePhone) || (workPhone.Length > 0 && !IsValidPhone(workPhone)))
+            {
+                MessageBox.Show("Enter a valid phone number using digits and common phone punctuation.",
+                    "Invalid contact", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            Person newPerson = new Person
+            {
+                Fname = firstName,
+                LName = lastName,
+                Address = txtAddress.Text.Trim(),
+                MobilePhone = mobilePhone,
+                WorkPhone = workPhone
+            };
+
+            try
+            {
+                Data.Add(newPerson);
+                MessageBox.Show("Contact added.", "Phone Book",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Close();
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show("The contact could not be saved.\n\n" + exception.Message,
+                    "Phone Book", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static bool IsValidPhone(string phone)
+        {
+            return phone.Length > 0 &&
+                phone.Any(char.IsDigit) &&
+                phone.All(character => char.IsDigit(character) || "+().- ".Contains(character));
         }
 
         private void btnBack_Click(object sender, EventArgs e)
         {
-            PhoneBook obj = new PhoneBook();
-            obj.Show();
-            this.Hide();
-        }
-        private void Play()
-        {
-         SystemSounds.Beep.Play();
+            Close();
         }
 
         private void lblPhone_Click(object sender, EventArgs e)

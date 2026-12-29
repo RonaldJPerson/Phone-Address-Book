@@ -16,7 +16,12 @@ namespace Assignment_4._2
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Data.PhoneBook.Add("John", new Person() { Fname = "John", LName = "Robinson", Address = "219 Sunshine Way", MobilePhone = 7365245, WorkPhone= 3984736});
+            string loadWarning = Data.Load();
+            if (loadWarning != null)
+            {
+                MessageBox.Show(loadWarning, "Phone Book", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
             Application.Run(new PhoneBook());
         }
     }

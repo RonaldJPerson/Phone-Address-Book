@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Media;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -19,9 +18,12 @@ namespace Assignment_4._2
         }
 
         private void Form1_Load(object sender, EventArgs e)
-        {        
-            DataGridInfo.DataSource = Data.PhoneBook.Values.ToList();                                 
-            //DataGridInfo.Visible = false;          
+        {
+            DataGridInfo.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            DataGridInfo.MultiSelect = false;
+            DataGridInfo.ReadOnly = true;
+            DataGridInfo.AllowUserToAddRows = false;
+            RefreshContacts();
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -31,34 +33,71 @@ namespace Assignment_4._2
 
         private void BtnSearch_Click(object sender, EventArgs e)
         {
-            SearchForm searchForm = new SearchForm();
-            searchForm.Show();
-            this.Hide();
+            using (SearchForm searchForm = new SearchForm())
+            {
+                searchForm.ShowDialog(this);
+            }
         }
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            AddForm addForm = new AddForm();
-            addForm.Show();
+            using (AddForm addForm = new AddForm())
+            {
+                addForm.ShowDialog(this);
+            }
+
+            RefreshContacts();
         }
 
         private void btndelete_Click(object sender, EventArgs e)
         {
-            Play();
-            var result = MessageBox.Show("This contact will be deleted", "Warning", MessageBoxButtons.OKCancel);
-            Data.PhoneBook.Remove(DataGridInfo.CurrentRow.Cells[0].Value.ToString());
-            Play();
-            MessageBox.Show("Contact Delected.");
-            DataGridInfo.DataSource = Data.PhoneBook.Values.ToList();
+            if (DataGridInfo.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Select a contact before deleting.", "Phone Book",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            Person selectedContact = DataGridInfo.SelectedRows[0].DataBoundItem as Person;
+            if (selectedContact == null)
+            {
+                MessageBox.Show("Select a contact before deleting.", "Phone Book",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            DialogResult result = MessageBox.Show(
+                "Delete " + selectedContact.Fname + " " + selectedContact.LName + "?",
+                "Confirm deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (result != DialogResult.Yes)
+            {
+                return;
+            }
+
+            try
+            {
+                Data.Remove(selectedContact);
+                RefreshContacts();
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show("The contact could not be deleted because the address book could not be saved.\n\n" +
+                    exception.Message, "Phone Book", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
             Application.Exit();
         }
-        private void Play()
+        private void RefreshContacts()
         {
-          SystemSounds.Beep.Play();
+            DataGridInfo.DataSource = null;
+            DataGridInfo.DataSource = Data.Contacts.ToList();
+            if (DataGridInfo.Columns["Id"] != null)
+            {
+                DataGridInfo.Columns["Id"].Visible = false;
+            }
         }
 
     }
